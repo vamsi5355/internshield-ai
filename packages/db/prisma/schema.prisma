@@ -1,0 +1,81 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id               String   @id @default(uuid())
+  email            String   @unique
+  name             String
+  college          String?
+  degree           String?
+  graduationYear   Int?
+  skills           String[]
+  resumeUrl        String?
+  preferredRoles   String[]
+  preferredStack   String[]
+  locationPrefs    String[]
+  stipendExpect    Int?
+  durationAvail    Int?
+  workMode         String?
+  hashedPassword   String?
+  oauthProvider    String?
+  oauthId          String?
+  role             String    @default("user")
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  savedInternships SavedInternship[]
+}
+
+model Internship {
+  id            String    @id @default(uuid())
+  title         String
+  description   String    @db.Text
+  companyId     String
+  stipendMin    Int?
+  stipendMax    Int?
+  mode          String?
+  location      String[]
+  duration      Int?
+  postedAt      DateTime
+  url           String
+  source        String
+  trustScore    Float     @default(50)
+  scamScore     Float     @default(0)
+  verification  Json?
+  flagged       Boolean   @default(false)
+  status        String    @default("active")
+  createdAt     DateTime  @default(now())
+
+  company       Company    @relation(fields: [companyId], references: [id])
+  savedBy       SavedInternship[]
+}
+
+model Company {
+  id           String   @id @default(uuid())
+  name         String
+  website      String?
+  linkedin     String?
+  domainAge    Int?
+  employees    Int?
+  emailDomain  String?
+  verified     Boolean  @default(false)
+  riskLevel    String   @default("unknown")
+  createdAt    DateTime @default(now())
+
+  internships  Internship[]
+}
+
+model SavedInternship {
+  id            String     @id @default(uuid())
+  userId        String
+  internshipId  String
+  savedAt       DateTime @default(now())
+  user          User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  internship    Internship @relation(fields: [internshipId], references: [id], onDelete: Cascade)
+}
